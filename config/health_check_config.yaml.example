@@ -1,0 +1,107 @@
+# Wiki 健康检查配置
+# 将此文件复制为 health_check_config.yaml 并根据需要修改
+
+# 基本路径配置
+wiki_dir: "02-wiki"                    # Wiki 页面目录
+raw_sources_dir: "01-raw-sources"      # 原始数据源目录
+
+# 检查阈值设置
+stale_days_threshold: 90               # 页面过时的天数阈值
+min_backlinks: 1                       # 最小入链数（孤立页面阈值）
+similarity_threshold: 0.8              # 内容相似度阈值
+
+# 启用/禁用检查项
+check_conflicts: true                  # 检查内容冲突
+check_orphans: true                    # 检查孤立页面
+check_dead_links: true                 # 检查死链
+check_stale_content: true              # 检查过时内容
+check_sources: true                    # 检查来源完整性
+check_format: true                     # 检查格式一致性
+
+# 内容冲突检查设置
+conflict_detection:
+  min_similarity: 0.7                  # 最小相似度才认为是相同概念
+  max_definitions: 3                   # 同一概念允许的最大不同定义数
+  ignore_categories:                   # 忽略冲突检查的目录
+    - "pending-review"
+    - "templates"
+
+# 孤立页面检查设置
+orphan_detection:
+  exclude_titles:                      # 排除的页面标题（正则表达式）
+    - "^首页$"
+    - "^索引$"
+    - "^目录$"
+    - ".*[Ii]ndex$"
+    - ".*[Tt]able of [Cc]ontent.*"
+  exclude_paths:                       # 排除的路径模式
+    - "**/templates/**"
+    - "**/pending-review/**"
+
+# 死链检查设置
+dead_link_detection:
+  check_external: false                # 是否检查外部链接
+  external_timeout: 5                  # 外部链接检查超时（秒）
+  ignore_patterns:                     # 忽略的链接模式
+    - "^http://localhost.*"
+    - "^https://localhost.*"
+    - "^mailto:.*"
+
+# 过时内容检查设置
+stale_content:
+  exclude_new_pages_days: 30           # 新建页面多少天内不检查
+  priority_categories:                 # 需要优先检查的类别（更短的检查周期）
+    - "重要"
+    - "核心概念"
+    - "常更新"
+  priority_threshold_days: 30          # 优先类别的检查阈值（天）
+
+# 来源完整性检查
+source_integrity:
+  check_file_existence: true           # 检查源文件是否存在
+  verify_content_hash: false           # 验证内容哈希（更严格但更慢）
+  allowed_source_types:                # 允许的源文件类型
+    - ".md"
+    - ".pdf"
+    - ".docx"
+    - ".txt"
+
+# 格式一致性检查
+format_consistency:
+  max_line_length: 120                 # 最大行长度
+  heading_level_consistency: true      # 标题层级一致性
+  list_consistency: true               # 列表格式一致性
+  link_format_consistency: true        # 链接格式一致性
+  code_block_consistency: true         # 代码块格式一致性
+
+# 自动修复设置 (谨慎使用!)
+auto_fix:
+  enabled: false                       # 是否启用自动修复
+  max_fixes_per_run: 10                # 每次运行最大修复数
+  backup_before_fix: true              # 修复前备份
+  fix_categories:                      # 启用自动修复的类别
+    - "format"                         # 格式问题
+    # - "dead_links"                   # 死链（危险！）
+    # - "orphans"                      # 孤立页面（危险！）
+
+# 报告生成设置
+reporting:
+  generate_html: false                 # 是否生成HTML报告
+  include_statistics: true             # 是否包含统计信息
+  include_details: true                # 是否包含详细信息
+  max_issues_per_category: 20          # 每类问题最大显示数
+  output_dir: "logs/reports"           # 报告输出目录
+
+# 日志设置
+logging:
+  level: "INFO"                        # 日志级别: DEBUG, INFO, WARNING, ERROR
+  file: "logs/health_check.log"        # 日志文件路径
+  max_file_size_mb: 10                 # 最大日志文件大小（MB）
+
+# 性能设置
+performance:
+  max_pages_per_run: 1000              # 单次运行最大检查页面数
+  chunk_size: 100                      # 分块处理大小
+  timeout_seconds: 300                 # 单次检查超时时间（秒）
+  use_cache: true                      # 是否使用缓存
+  cache_ttl_hours: 24                  # 缓存有效期（小时）

@@ -1,0 +1,130 @@
+# Wiki 定时任务调度器配置
+# 将此文件复制为 scheduler_config.yaml 并根据需要修改
+
+# 时区设置 (使用 IANA 时区名称)
+timezone: "Asia/Shanghai"
+
+# 调度器全局设置
+max_instances: 3                       # 最大并发任务数
+job_defaults:
+  coalesce: true                       # 合并错过执行的任务
+  max_instances: 3                     # 每个任务的最大实例数
+  misfire_grace_time: 300              # 错过执行的宽限时间（秒）
+
+# 任务定义
+tasks:
+  # 每日格式检查 (凌晨2点)
+  - name: "daily_format_check"
+    type: "format_linter"              # 任务类型: format_linter, health_check, index_update, backup_cleanup, custom_script
+    enabled: true                      # 是否启用此任务
+    description: "每日格式检查"
+    trigger_type: "cron"               # 触发器类型: cron, interval
+    trigger_config:
+      hour: 2                          # 小时 (0-23)
+      minute: 0                        # 分钟 (0-59)
+      # 可选参数:
+      # day_of_week: "mon-fri"         # 星期几 (0-6 或 mon,tue,wed,thu,fri,sat,sun)
+      # day: 1                         # 每月的第几天 (1-31)
+      # month: "*"                     # 月份 (1-12)
+
+  # 每周健康检查 (周日凌晨3点)
+  - name: "weekly_health_check"
+    type: "health_check"
+    enabled: true
+    description: "每周健康检查"
+    parameters:                        # 传递给任务的参数
+      check_type: "all"                # 检查类型: all, conflicts, orphans, dead_links, stale, sources, format
+      fix: false                       # 是否尝试自动修复
+    trigger_type: "cron"
+    trigger_config:
+      day_of_week: "sun"               # 周日
+      hour: 3
+      minute: 0
+
+  # 每日索引更新 (凌晨4:30)
+  - name: "daily_index_update"
+    type: "index_update"
+    enabled: true
+    description: "每日索引更新"
+    trigger_type: "cron"
+    trigger_config:
+      hour: 4
+      minute: 30
+
+  # 每月备份清理 (每月1号凌晨5点)
+  - name: "monthly_backup_cleanup"
+    type: "backup_cleanup"
+    enabled: true
+    description: "每月备份清理"
+    trigger_type: "cron"
+    trigger_config:
+      day: 1                           # 每月1号
+      hour: 5
+      minute: 0
+
+  # 自定义脚本任务示例 (每小时运行一次)
+  - name: "hourly_custom_task"
+    type: "custom_script"
+    enabled: false                     # 默认禁用，需要时启用
+    description: "每小时自定义任务"
+    command: "python scripts/custom_task.py --param ${value}"  # 要执行的命令
+    parameters:
+      value: "example"                 # 替换命令中的 ${value}
+    trigger_type: "interval"           # 间隔触发器
+    trigger_config:
+      hours: 1                         # 每1小时运行一次
+      # 可选参数:
+      # minutes: 30                    # 分钟
+      # seconds: 0                     # 秒
+
+  # 增量编译任务 (每天中午12点)
+  - name: "daily_incremental_compile"
+    type: "custom_script"
+    enabled: true
+    description: "每日增量编译"
+    command: "python scripts/llm_compiler.py --incremental"
+    trigger_type: "cron"
+    trigger_config:
+      hour: 12
+      minute: 0
+
+# 通知设置 (TODO: 实现通知功能)
+notifications:
+  enabled: false
+  providers:
+    - type: "email"                    # 邮件通知
+      smtp_server: "smtp.example.com"
+      smtp_port: 587
+      username: "user@example.com"
+      password: "password"
+      recipients: ["admin@example.com"]
+    - type: "webhook"                  # Webhook 通知
+      url: "https://hooks.example.com/notify"
+      headers:
+        Authorization: "Bearer token"
+
+# 错误处理
+error_handling:
+  max_retries: 3                       # 最大重试次数
+  retry_delay_seconds: 60              # 重试延迟（秒）
+  notify_on_error: true                # 错误时发送通知
+  stop_on_critical_error: false        # 关键错误时停止调度器
+
+# 日志记录
+logging:
+  level: "INFO"                        # 日志级别: DEBUG, INFO, WARNING, ERROR
+  file: "logs/scheduler.log"           # 日志文件路径
+  max_size_mb: 10                      # 最大日志文件大小（MB）
+  backup_count: 5                      # 保留的备份文件数
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+# 性能监控 (TODO: 实现监控功能)
+monitoring:
+  enabled: false
+  metrics_port: 9090                   # 监控指标端口
+  collect_interval: 60                 # 指标收集间隔（秒）
+  alert_rules:                         # 告警规则
+    - name: "high_cpu_usage"
+      condition: "cpu_percent > 80"
+      duration: "5m"
+      severity: "warning"

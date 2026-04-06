@@ -1,0 +1,47 @@
+# Python依赖包
+# 使用 uv 安装: uv pip install -r requirements.txt
+# 或使用 pip: pip install -r requirements.txt
+
+# 核心框架
+langchain>=0.1.0
+langchain-openai>=0.0.5
+langchain-community>=0.0.10
+
+# LLM提供商
+openai>=1.12.0
+dashscope>=1.14.0  # 通义千问
+
+# 任务调度
+apscheduler>=3.10.0
+
+# 文档处理
+pypdf>=3.17.0
+python-docx>=1.1.0
+markdown>=3.5.0
+
+# 数据序列化
+pyyaml>=6.0
+toml>=0.10.2
+
+# 网络请求
+requests>=2.31.0
+httpx>=0.25.0
+
+# 工具类
+python-dotenv>=1.0.0
+tqdm>=4.66.0
+rich>=13.7.0
+
+# 开发工具（可选）
+pytest>=7.4.0
+black>=23.11.0
+flake8>=6.1.0
+mypy>=1.7.0
+
+# OCR支持（可选）
+paddleocr>=2.7.0  # 如果需要OCR功能
+paddlepaddle>=2.5.0  # PaddlePaddle深度学习框架
+
+# 向量数据库/搜索（可选）
+qdrant-client>=1.6.0  # qmd依赖
+sentence-transformers>=2.2.0  # 文本嵌入

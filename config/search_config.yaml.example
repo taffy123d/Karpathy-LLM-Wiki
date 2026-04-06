@@ -1,0 +1,108 @@
+# qmd 搜索配置
+# 将此文件复制为 search_config.yaml 并根据需要修改
+
+# 基本路径配置
+wiki_dir: "02-wiki"                    # Wiki 页面目录
+index_dir: ".qmd"                      # qmd 索引目录
+
+# 搜索参数
+default_limit: 10                      # 默认返回结果数量
+keyword_weight: 0.5                    # 混合搜索中关键词的权重 (0.0-1.0)
+semantic_weight: 0.5                   # 混合搜索中语义的权重 (0.0-1.0)
+min_score: 0.1                         # 最低分数阈值 (0.0-1.0)
+
+# 搜索功能设置
+enable_snippets: true                  # 是否启用片段提取
+enable_highlighting: true              # 是否启用高亮
+enable_spell_check: false              # 是否启用拼写检查 (如果qmd支持)
+enable_synonyms: true                  # 是否启用同义词扩展
+
+# 索引设置
+indexing:
+  auto_update: true                    # 是否自动更新索引
+  update_interval_hours: 24            # 索引更新间隔（小时）
+  incremental_indexing: true           # 是否增量索引
+  exclude_patterns:                    # 排除索引的文件模式
+    - "**/templates/**"
+    - "**/pending-review/**"
+    - "**/*.tmp"
+    - "**/*.bak"
+  include_patterns:                    # 包含索引的文件模式（默认: **/*.md）
+    - "**/*.md"
+
+# 搜索优化
+optimization:
+  cache_results: true                  # 是否缓存搜索结果
+  cache_ttl_seconds: 3600              # 缓存有效期（秒）
+  preload_popular: true                # 是否预加载热门查询
+  query_expansion: true                # 是否查询扩展
+  result_deduplication: true           # 是否结果去重
+
+# 语义搜索设置 (如果使用向量搜索)
+semantic_search:
+  enabled: true                        # 是否启用语义搜索
+  model: "all-MiniLM-L6-v2"           # 句子嵌入模型
+  chunk_size: 500                      # 文本分块大小（字符）
+  chunk_overlap: 50                    # 分块重叠大小（字符）
+  embedding_dimension: 384             # 嵌入维度
+  normalize_embeddings: true           # 是否标准化嵌入向量
+
+# 关键词搜索设置
+keyword_search:
+  enabled: true                        # 是否启用关键词搜索
+  use_bm25: true                       # 是否使用BM25算法
+  bm25_k1: 1.2                         # BM25参数k1
+  bm25_b: 0.75                         # BM25参数b
+  boost_fields:                        # 字段权重提升
+    title: 2.0                         # 标题权重
+    headings: 1.5                      # 标题权重
+    content: 1.0                       # 内容权重
+
+# 结果排序
+ranking:
+  primary_field: "score"               # 主要排序字段: score, date, relevance
+  secondary_field: "date"              # 次要排序字段
+  date_descending: true                # 是否按日期降序
+  boost_recent: true                   # 是否提升近期内容
+  recent_days: 30                      # "近期"定义（天）
+
+# 片段生成
+snippet_generation:
+  max_length: 200                      # 最大片段长度（字符）
+  context_chars: 50                    # 上下文字符数
+  highlight_query_terms: true          # 是否高亮查询词
+  highlight_tag: "**"                  # 高亮标签（Markdown格式）
+
+# 性能设置
+performance:
+  max_concurrent_searches: 5           # 最大并发搜索数
+  timeout_seconds: 30                  # 搜索超时时间（秒）
+  memory_limit_mb: 1024                # 内存限制（MB）
+  use_compression: true                # 是否使用压缩
+
+# 日志和监控
+logging:
+  level: "INFO"                        # 日志级别: DEBUG, INFO, WARNING, ERROR
+  file: "logs/search.log"              # 日志文件路径
+  log_queries: true                    # 是否记录查询日志
+  log_results: false                   # 是否记录结果日志（可能包含敏感信息）
+  analytics:                           # 搜索分析
+    track_popular_queries: true        # 跟踪热门查询
+    track_no_results: true             # 跟踪无结果查询
+    anonymize_ip: true                 # 是否匿名化IP地址
+
+# 集成设置
+integration:
+  obsidian_plugin: true                # 是否支持Obsidian插件
+  api_enabled: false                   # 是否启用REST API
+  api_port: 8000                       # API端口
+  api_auth_required: false             # API是否需要认证
+  web_ui: false                        # 是否提供Web界面
+
+# 高级功能 (实验性)
+advanced:
+  query_understanding: false           # 查询理解（如意图识别）
+  personalization: false               # 个性化搜索（基于用户历史）
+  facet_search: false                  # 分面搜索（按类别、标签等筛选）
+  recommendation: false                # 相关推荐
+  trend_analysis: false                # 趋势分析

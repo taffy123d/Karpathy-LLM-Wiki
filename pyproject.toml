@@ -1,0 +1,164 @@
+[build-system]
+requires = ["hatchling", "hatch-vcs", "hatch-fancy-pypi-readme"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llm-wiki-karpathy"
+version = "0.1.0"
+description = "Personal/small-team LLM Wiki system based on Karpathy-recommended toolchain"
+readme = "README.md"
+requires-python = ">=3.13"
+license = {text = "MIT"}
+authors = [
+    {name = "Your Name", email = "your.email@example.com"},
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Database",
+    "Topic :: Education",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Text Editors",
+    "Topic :: Text Processing :: Markup :: Markdown",
+    "Topic :: Utilities",
+]
+keywords = ["llm", "wiki", "knowledge-management", "obsidian", "langchain"]
+dependencies = [
+    "langchain>=0.1.0",
+    "langchain-openai>=0.0.5",
+    "langchain-community>=0.0.10",
+    "openai>=1.12.0",
+    "dashscope>=1.14.0",
+    "apscheduler>=3.10.0",
+    "pypdf>=3.17.0",
+    "python-docx>=1.1.0",
+    "markdown>=3.5.0",
+    "pyyaml>=6.0",
+    "toml>=0.10.2",
+    "requests>=2.31.0",
+    "httpx>=0.25.0",
+    "python-dotenv>=1.0.0",
+    "tqdm>=4.66.0",
+    "rich>=13.7.0",
+]
+
+[project.optional-dependencies]
+# 保留可选依赖组（用于 pip install "llm-wiki-karpathy[dev]" 等）
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "black>=23.11.0",
+    "isort>=5.12.0",
+    "flake8>=6.1.0",
+    "mypy>=1.7.0",
+    "pre-commit>=3.5.0",
+]
+ocr = [
+    "paddleocr>=2.7.0",
+    "paddlepaddle>=2.5.0",
+]
+search = [
+    "qdrant-client>=1.6.0",
+    "sentence-transformers>=2.2.0",
+]
+api = [
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0",
+    "pydantic>=2.5.0",
+]
+full = [
+    "llm-wiki-karpathy[dev]",
+    "llm-wiki-karpathy[ocr]",
+    "llm-wiki-karpathy[search]",
+    "llm-wiki-karpathy[api]",
+]
+
+# 【关键修复】使用标准 dependency-groups 替代旧的 tool.uv.dev-dependencies
+[dependency-groups]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "black>=23.11.0",
+    "isort>=5.12.0",
+    "flake8>=6.1.0",
+    "mypy>=1.7.0",
+    "pre-commit>=3.5.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/your-username/llm-wiki-karpathy-recommended"
+Repository = "https://github.com/your-username/llm-wiki-karpathy-recommended.git"
+Issues = "https://github.com/your-username/llm-wiki-karpathy-recommended/issues"
+Documentation = "https://github.com/your-username/llm-wiki-karpathy-recommended/wiki"
+
+[project.scripts]
+llm-compiler = "scripts.llm_compiler:main"
+wiki-health-check = "scripts.health_check:main"
+wiki-scheduler = "scripts.scheduler_runner:main"
+
+[project.entry-points."llm_wiki.plugins"]
+data_ingestor = "scripts.data_ingestor:DataIngestor"
+compiler = "scripts.llm_compiler:LLMCompiler"
+health_check = "scripts.health_check:HealthChecker"
+
+[tool.hatch.build.targets.wheel]
+packages = ["scripts"]
+
+[tool.black]
+line-length = 88
+target-version = ['py313']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | venv
+  | _build
+  | buck-out
+  | build
+  | dist
+)/
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 88
+multi_line_output = 3
+
+[tool.mypy]
+python_version = "3.13"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "-v",
+    "--tb=short",
+]
+
+# UV 特定配置（已移除弃用的 dev-dependencies）
+[tool.uv]
+# 文档: https://github.com/astral-sh/uv
+link-mode = "copy"
+
+[tool.uv.sources]
+# 配置包源（例如清华 PyPI 镜像）
+pypi = { url = "https://pypi.tuna.tsinghua.edu.cn/simple" }
